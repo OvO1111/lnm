@@ -1,0 +1,30 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/2017031581848 Body 2.0 CE/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20160104134401Abd  ThorAb_Delay  0.75  B26f /type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20171004817212 mm Volume /type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20160214133434MPR  ThorAb_CE  1.5  B30f /type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20170918133131Abd  ThorAb_Delay  2.0  B30f/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/2016062281136MPR  ThorAb_CE  0.75  B30f/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20170112134933Abdomen   1.0  I26f  1/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20160530133516MPR  ThorAb_CE  1.5  B30f /type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20181119135523Abd  ThorAb_Delay  2.0  B30f/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/2015052675828Abd  ThorAb_Delay  2.0  B30f/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/2017041983146MPR  ThorAb_CE1  1.0  B30f/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20170316135356MPR  ThorAb_CE1  1.5  B30f/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/2017041781844Delay CTU 1.0mm /type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20180720859062.0mm Volume/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/2019021181018MPR  ThorAb_CE1  1.0  B30f/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20160104134447Abd  ThorAb_Delay  2.0  B30f/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/2017122882320Abd  ThorAb_Delay  0.75  B30f /type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20161223100650Abdomen   1.0  I26f  1/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20170629134739 Body 0.5 CE/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20170410133929MPR  ThorAb_CE  1.5  B30f /type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/2015021073137Abd_CE2  1.5  I26f  1 /type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20151104132938MPR  ThorAb_CE  1.5  B30f /type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/2016021881821MPR  ThorAb_CE1  1.5  B30f/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20150403131147Abdomen   1.0  I26f  1/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20160328141805MPR  ThorAb_CE  1.5  B30f /type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20180202103055MPR  ThorAb_CE  2.0  B30f /type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20161013132603Abd_CE2  1.5  I26f  1 /type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20170316135253Abd_CE2  1.5  I26f  1 /type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20180304133152Abd  ThorAb_Delay  2.0  B30f/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20180427824525.7 Chest HR + Abdomen CE _3/type.json

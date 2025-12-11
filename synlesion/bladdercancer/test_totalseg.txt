@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/bladdercancer/standard/2024-04-17_081724f/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/bladdercancer/standard/2024-04-29_083151l/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/bladdercancer/standard/2024-04-24_083143p/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/bladdercancer/standard/2024-03-15_095841g/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/bladdercancer/standard/2024-02-29_154300a/totalseg.nii.gz

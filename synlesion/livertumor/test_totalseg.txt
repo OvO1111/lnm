@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task03_Liver/standard/liver_130/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task03_Liver/standard/liver_93/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task03_Liver/standard/liver_31/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task03_Liver/standard/liver_65/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task03_Liver/standard/liver_128/totalseg.nii.gz

@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task10_Colon/standard/colon_187/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task10_Colon/standard/colon_172/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task10_Colon/standard/colon_165/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task10_Colon/standard/colon_108/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task10_Colon/standard/colon_092/image.nii.gz

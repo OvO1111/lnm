@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Cyst/standard/pancreas_126/largest_lesion.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Cyst/standard/pancreas_103/largest_lesion.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Cyst/standard/pancreas_131/largest_lesion.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Cyst/standard/pancreas_129/largest_lesion.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Cyst/standard/pancreas_070/largest_lesion.nii.gz

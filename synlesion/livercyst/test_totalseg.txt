@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/2017031581848 Body 2.0 CE/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20160104134401Abd  ThorAb_Delay  0.75  B26f /totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20171004817212 mm Volume /totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20160214133434MPR  ThorAb_CE  1.5  B30f /totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/livercyst/standard/20170918133131Abd  ThorAb_Delay  2.0  B30f/totalseg.nii.gz

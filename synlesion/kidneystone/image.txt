@@ -1,0 +1,30 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2021-11-30_114516a/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/202103301003293D  Routine /image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-03-02_105633e/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2020062981939Abdomen 1.25mm/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2015060392804CTU NoCE  1.0  I26f  1/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-05-31_085525h/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/20160513134514CTU NoCE  1.0  I26f  1/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/Ao_OAg/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-05-23_134654f/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-04-29_142507b/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-08-09_170513i/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2021042974508MPR  ThorAbd_NC  1.0  B30f/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2019022681435MPR  ThorAbd_NC  1.0  B30f/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-03-03_143802i/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/20190209144958MPR  ThorAbd_NC  1.0  B30f/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2021-10-14_175359d/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-08-06_140112h/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2021-12-07_092229j/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/20180604135907MPR  ThorAbd_NC  1.5  B30f/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-10-17_145951j/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-04-27_161250b/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-06-24_143249a/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/20161224100846 Sft Tissue 2.0 /image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-06-28_155906a/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2021-11-14_083011e/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-02-22_152552g/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-08-24_150626f/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-10-10_140813i/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2021-07-28_110117j/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2021-11-02_175329a/image.nii.gz

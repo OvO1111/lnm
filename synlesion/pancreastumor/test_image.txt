@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Tumor/standard/pancreas_312/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Tumor/standard/pancreas_333/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Tumor/standard/pancreas_358/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Tumor/standard/pancreas_321/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Tumor/standard/pancreas_094/image.nii.gz

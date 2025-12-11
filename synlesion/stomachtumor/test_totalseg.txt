@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/stomachtumor/standard/15533192/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/stomachtumor/standard/15533370/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/stomachtumor/standard/15537618/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/stomachtumor/standard/15547517/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/stomachtumor/standard/15554726/totalseg.nii.gz

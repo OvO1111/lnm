@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_078/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_049/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_041/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_006/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_074/type.json

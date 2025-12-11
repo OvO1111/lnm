@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task10_Colon/standard/colon_187/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task10_Colon/standard/colon_172/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task10_Colon/standard/colon_165/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task10_Colon/standard/colon_108/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task10_Colon/standard/colon_092/type.json

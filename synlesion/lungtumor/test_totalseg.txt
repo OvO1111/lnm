@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_078/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_049/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_041/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_006/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_074/totalseg.nii.gz

@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Cyst/standard/pancreas_126/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Cyst/standard/pancreas_103/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Cyst/standard/pancreas_131/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Cyst/standard/pancreas_129/image.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task07_Pancreas/Cyst/standard/pancreas_070/image.nii.gz

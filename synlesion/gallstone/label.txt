@@ -1,0 +1,30 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2017031581848 Body 2.0 CE/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/20150226110131MPR  ThorAb_CE  0.75  B26f/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2021031681839CTU CE-V/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2021-12-16_090017a/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2019101391652MPR  ThorAb_CE  1.0  B30f /label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2022-01-14_143249h/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/20161009134921MPR  ThorAb_CE  0.75  B30f/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2017051481317MPR  ThorAbd_NC  1.5  B30f/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2020092581610 Body 1.0 CE/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/20210302134232MPR  ThorAb_CE1  1.5  B30f/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2022-07-20_100630b/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2021042994037MPR  ThorAb_CE1  1.5  B30f/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2017021881745MPR  ThorAb_CE  1.5  B30f /label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2021022284237MPR  ThorAb_CE1  1.0  B30f/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2018110982628MPR  ThorAbd_NC  1.0  B30f/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2021031682020Chest+Abd CE-A 1.25mm /label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2017111480314 Body 2.0 CE/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2016012683629Abd  ThorAb_Delay  2.0  B30f/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2017122882320MPR  ThorAb_CE1  0.75  B30f /label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2020010583905MPR  ThorAbd_NC  1.5  B30f/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2017041983146Abd  ThorAb_Delay  1.0  B30f/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/20181120132425MPR  ThorAb_CE  1.0  B30f /label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/20200824152414Abdomen CE-A1.25mm/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/20180726135653MPR  ThorAb_CE  0.75  B30f/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/20201204182107Abd  ThorAb_Delay  2.0  B30f/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/20200523759582 mm Volume /label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2015040580902Abd_CE1  1.5  I26f  1 /label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/20150807133240CTU NoCE  1.0  I26f  1/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2022-08-25_150813c/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/20150514131046CTU CE   1.0  I26f  1 /label.nii.gz

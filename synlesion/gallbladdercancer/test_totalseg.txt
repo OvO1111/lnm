@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallbladdercancer/standard/2022-07-20_091949d/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallbladdercancer/standard/2022-11-08_095401/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallbladdercancer/standard/2024-03-26_152038i/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallbladdercancer/standard/2022-01-15_095654e/totalseg.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallbladdercancer/standard/2021-03-16_132326h/totalseg.nii.gz

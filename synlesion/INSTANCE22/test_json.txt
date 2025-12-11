@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/INSTANCE22/standard/084/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/INSTANCE22/standard/097/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/INSTANCE22/standard/050/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/INSTANCE22/standard/073/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/INSTANCE22/standard/087/type.json

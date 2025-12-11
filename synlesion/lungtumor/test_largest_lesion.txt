@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_078/largest_lesion.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_049/largest_lesion.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_041/largest_lesion.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_006/largest_lesion.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task06_Lung/standard/lung_074/largest_lesion.nii.gz

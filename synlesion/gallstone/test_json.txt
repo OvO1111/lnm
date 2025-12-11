@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2017031581848 Body 2.0 CE/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/20150226110131MPR  ThorAb_CE  0.75  B26f/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2021031681839CTU CE-V/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2021-12-16_090017a/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/gallstone/standard/2019101391652MPR  ThorAb_CE  1.0  B30f /type.json

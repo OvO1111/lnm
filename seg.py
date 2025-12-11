@@ -1,0 +1,351 @@
+import multiprocessing as mp
+
+import os
+import json
+import time
+import torch
+import shutil
+import numpy as np
+import SimpleITK as sitk
+
+from pathlib import Path
+from functools import partial, reduce
+from helpers.utils import LabelParser, OrganTypeBase
+from scipy.ndimage import binary_dilation, label
+from nnunetv2.inference.predict_from_raw_data import predict_from_raw_data, get_output_folder
+from nnunetv2.ensembling.ensemble import ensemble_folders
+from totalsegmentator.python_api import totalsegmentator 
+from train_cmu import name_id_mapping, desc_fold_mapping
+
+
+def deprecated(func):
+    def fn(*args, **kwargs):
+        print(f"I am doing nothing because you used a deprecated function: {func.__name__}")
+        return 1
+    return fn
+
+
+def _maybe_mkdir(p, destory_on_exist=False):
+    if destory_on_exist and os.path.exists(p):
+        shutil.rmtree(p)
+    os.makedirs(p, exist_ok=1)
+    return p
+
+
+def _is_empty(p):
+    return os.path.isdir(p) and (len(os.listdir(p)) == 0)
+
+
+class VesselSegInstance:
+    def __init__(self, gpus=[0,1],
+                 dst_folder="/ailab/user/dailinrui-hdd/data/datasets/lymph_nodes",
+                 src_folder="/ailab/user/dailinrui-hdd/data/datasets/yyr_public_lymph/image",
+                 totalseg_folder="/ailab/user/dailinrui-hdd/data/datasets/totalsegs",
+                 scheme="test",
+                 n_files_per_iteration=5,
+                 p_foreground=.9999,
+                 start=0,
+                 end=None,
+                 is_pretrained=True,
+                 totalseg_version='v2',
+                 version=0):
+        self.version = f"version_{version}"
+        self.data = []
+        self.data_mapping = {}
+        self.reverse_data_mapping = {}
+        os.environ["CUDA_VISIBLE_DEVICES"] = ",".join([str(_) for _ in gpus])
+        if scheme == "test":
+            flag = 0
+            if os.path.exists(os.path.join(dst_folder, "nnunet_id2dataset_id.json")):
+                with open(os.path.join(dst_folder, "nnunet_id2dataset_id.json")) as f, open(os.path.join(dst_folder, "dataset_id2nnunet_id.json")) as g:
+                    self.data_mapping = json.load(g)
+                    self.reverse_data_mapping = json.load(f)
+            else:
+                flag = 1
+                
+            if os.path.exists(os.path.join(dst_folder, "finals")):
+                done_cases = os.listdir(os.path.join(dst_folder, "finals"))
+            else:
+                done_cases = []
+                
+            if os.path.isfile(os.path.join(dst_folder, src_folder)):
+                with open(os.path.join(dst_folder, src_folder)) as f:
+                    lines = f.readlines()
+            else:
+                lines = [os.path.join(src_folder, _) for _ in os.listdir(src_folder)]
+            for iline, line in enumerate(lines):
+                if not f"Dataset200LYMPH_{iline:05}.nii.gz" in done_cases:
+                    self.data.append(line.strip())
+                if flag == 1:
+                    self.data_mapping[os.path.basename(line.strip())] = f"Dataset200Dummy_{iline:05}_0000.nii.gz"
+                    self.reverse_data_mapping[f"Dataset200Dummy_{iline:05}_0000.nii.gz"] = line.strip()
+        
+        # self.data.remove(self.reverse_data_mapping["Dataset200Tianjin_00375_0000.nii.gz"])
+        
+        self.dst = dst_folder
+        self.gpus = gpus
+        self.start = start
+        self.is_pretrained = is_pretrained
+        self.end = end if end is not None else len(self.data)
+        self.scheme = scheme
+        self.p_foreground = p_foreground
+        self.n_files_per_iteration = n_files_per_iteration
+        self.parser = LabelParser(totalseg_version)
+        
+        if scheme == "test":
+            # create temporary folders for intermediate results
+            self.inputs_folder = _maybe_mkdir(os.path.join(self.dst, "inputs_" + self.version), destory_on_exist=1)
+            self.preds_folder1 = _maybe_mkdir(os.path.join(self.dst, "preds1_" + self.version), destory_on_exist=1)
+            self.preds_folder2 = _maybe_mkdir(os.path.join(self.dst, "preds2_" + self.version), destory_on_exist=1)
+            self.preds_buffer = _maybe_mkdir(os.path.join(self.dst, "preds_buffer"), destory_on_exist=1)
+            [_maybe_mkdir(os.path.join(self.dst, "preds_buffer", f"fold_{i}"), destory_on_exist=1) for i in range(5)]
+            self.ensemble_folder = _maybe_mkdir(os.path.join(self.dst, "ensembles_" + self.version), destory_on_exist=1)
+            self.ensemble_buffer = _maybe_mkdir(os.path.join(self.dst, "ensembles_buffer"), destory_on_exist=1)
+            self.outputs_folder = _maybe_mkdir(os.path.join(self.dst, "finals"))
+            self.totalseg_folder = _maybe_mkdir(os.path.join(self.dst, "totalseg"))
+            if totalseg_folder is not None:
+                for file in os.listdir(totalseg_folder):
+                    shutil.copyfile(os.path.join(totalseg_folder, file), os.path.join(self.totalseg_folder, self.data_mapping[file]))
+            
+            self.predict_lock = mp.Semaphore(2)
+            self.ensemble_lock = mp.Semaphore(0)
+            self.is_finished = mp.Semaphore(0)
+            self.test_pipeline()
+        else:
+            raise NotImplementedError("currently only support prediction")
+        
+    def cleanse(self):
+        print("cleansing temp folders ...")
+        shutil.rmtree(self.inputs_folder)
+        shutil.rmtree(self.preds_folder1)
+        shutil.rmtree(self.preds_folder2)
+        shutil.rmtree(self.ensemble_folder)
+    
+    def test_pipeline(self):
+        try:
+            self.predict_process = mp.Process(target=self._predict, args=())
+            self.ensemble_process = mp.Process(target=self._ensemble, args=())
+            self.predict_process.start()
+            self.ensemble_process.start()
+            self.predict_process.join()
+            self.ensemble_process.join()
+        except (KeyboardInterrupt, SystemExit, RuntimeError, NotImplementedError) as e:
+            print(e)
+        finally:
+            self.cleanse()
+    
+    @deprecated
+    def _predict_singlefile(self):
+        for file_start_index in range(self.start, self.end, self.n_files_per_iteration):
+            self.predict_lock.acquire()
+            preds_folder = self.preds_folder1
+            assert _is_empty(preds_folder), f"{preds_folder} is not empty"
+            # load data
+            for file in self.data[file_start_index: file_start_index + self.n_files_per_iteration]:
+                shutil.copyfile(file, os.path.join(self.inputs_folder, self.data_mapping[os.path.basename(file)]))
+            # predict
+            predict_ = partial(predict_from_raw_data, 
+                               list_of_lists_or_source_folder=self.inputs_folder,
+                               save_probabilities=1,
+                               checkpoint_name="checkpoint_best.pth")
+            pool = []
+            for fold, device, ofolder in zip(range(5), 
+                                            (self.gpus[0], self.gpus[0], self.gpus[0], self.gpus[1], self.gpus[1]), 
+                                            tuple(os.path.join(preds_folder, f"fold_{i}") for i in range(5))):
+                _maybe_mkdir(os.path.join(preds_folder, f"fold_{fold}"))
+                pool.append(mp.Process(target=predict_, kwargs=dict(
+                    model_training_output_dir=get_output_folder(104, 'nnUNetTrainer', 'nnUNetPlans', '3d_fullres', desc='all'),
+                    output_folder=ofolder,
+                    use_folds=[fold],
+                    device=torch.device('cuda', device))))
+                pool[-1].start()
+            
+            for p in pool:
+                p.join()
+            
+            _maybe_mkdir(self.inputs_folder, destory_on_exist=1)
+            self.ensemble_lock.release()
+            # yield preds_folder
+            
+        self.is_finished.release()
+
+    @deprecated  
+    def _ensemble_singlefile(self):
+        for _ in range(self.start, self.end, self.n_files_per_iteration):
+            self.ensemble_lock.acquire()
+            preds_folder = self.preds_folder1
+            assert not _is_empty(self.preds_folder1), f"{preds_folder} is empty"
+                
+            ensemble_folders(tuple(os.path.join(preds_folder, f"fold_{i}") for i in range(5)), self.ensemble_folder, save_merged_probabilities=1)
+            _maybe_mkdir(preds_folder, destory_on_exist=1)
+            self.predict_lock.release()
+            
+            # postprocessing
+            ensembled = sorted([os.path.join(self.ensemble_folder, _) for _ in os.listdir(self.ensemble_folder) if _.endswith(".npz")],
+                               key=lambda x: os.path.basename(x))
+            print("postprocessing cases:" + "\n".join(ensembled))
+            for fn in ensembled:
+                f = np.load(fn)["probabilities"]
+                nnunet_id = os.path.basename(fn).replace(".npz", ".nii.gz")
+                tn = os.path.join(self.totalseg_folder, nnunet_id)
+                
+                ti = sitk.ReadImage(tn)
+                t = sitk.GetArrayFromImage(ti)
+                roi = binary_dilation(reduce(lambda x, y: x | y, [t == 18, t == 20, t == 52, t == 63]), iterations=2) 
+                
+                f[0, f[0] <= self.p_foreground] = 0
+                preliminary_result = f.argmax(0)
+                result_im = sitk.GetImageFromArray(preliminary_result.astype(np.uint8))
+                result_im.CopyInformation(ti)
+                sitk.WriteImage(result_im, fileName=os.path.join(self.outputs_folder, os.path.basename(tn).replace(".nii.gz", f"_prob_{self.p_foreground}_not_postprocessed.nii.gz")))
+                
+                del f
+                result = np.zeros_like(preliminary_result)
+                labeled_result, n = label(preliminary_result)
+                for i in range(1, n):
+                    if ((labeled_result == i) & roi).sum() > 100:
+                        result[labeled_result == i] = preliminary_result[labeled_result == i]
+                
+                result_im = sitk.GetImageFromArray(result.astype(np.uint8))
+                result_im.CopyInformation(ti)
+                sitk.WriteImage(result_im, fileName=os.path.join(self.outputs_folder, os.path.basename(tn)))
+                print(f"wrote postprocessed result to {os.path.join(self.outputs_folder, os.path.basename(tn))}")
+            
+            _maybe_mkdir(self.ensemble_folder, destory_on_exist=1)
+        
+    def _predict(self):
+        for file_start_index in range(self.start, self.end, self.n_files_per_iteration):
+            self.predict_lock.acquire()
+            if _is_empty(self.preds_folder1): preds_folder = self.preds_folder1
+            elif _is_empty(self.preds_folder2): preds_folder = self.preds_folder2
+            else: raise RuntimeError("both preds folder are not empty")
+            # load data
+            for file in self.data[file_start_index: file_start_index + self.n_files_per_iteration]:
+                shutil.copyfile(file, os.path.join(self.inputs_folder, self.data_mapping[os.path.basename(file)]))
+            # predict
+            predict_ = partial(predict_from_raw_data, 
+                               list_of_lists_or_source_folder=self.inputs_folder,
+                               save_probabilities=1,
+                               checkpoint_name="checkpoint_best.pth")
+            pool = []
+            for fold, device, ofolder in zip(range(5), 
+                                            (self.gpus[0], self.gpus[0], self.gpus[0], self.gpus[1], self.gpus[1]), 
+                                            tuple(os.path.join(preds_folder, f"fold_{i}") for i in range(5))):
+                _maybe_mkdir(os.path.join(preds_folder, f"fold_{fold}"))
+                pool.append(mp.Process(target=predict_, kwargs=dict(
+                    model_training_output_dir=get_output_folder(
+                        name_id_mapping['normalloss'], 
+                        'nnUNetTrainer', 
+                        'nnUNetPlans', 
+                        '3d_fullres', 
+                        desc=f"ft{fold}_{'finetune' if self.is_pretrained else 'scratch'}"
+                    ),
+                    output_folder=ofolder,
+                    use_folds=[desc_fold_mapping[f'ft{fold}']],
+                    device=torch.device('cuda', device))))
+                pool[-1].start()
+            
+            for p in pool:
+                p.join()
+            
+            _maybe_mkdir(self.inputs_folder, destory_on_exist=1)
+            self.ensemble_lock.release()
+            # yield preds_folder
+            
+        self.is_finished.release()
+    
+    def _ensemble(self):
+        # ensemble
+        for _ in range(self.start, self.end, self.n_files_per_iteration):
+            self.ensemble_lock.acquire()
+            if _is_empty(self.preds_folder1): 
+                self.predict_lock.release()
+                if not _is_empty(self.preds_folder2):
+                    preds_folder = self.preds_folder2
+                else: 
+                    self.is_finished.acquire()
+                    break
+            else:
+                preds_folder = self.preds_folder1
+                if _is_empty(self.preds_folder2):
+                    self.predict_lock.release()
+                
+            ensemble_folders(tuple(os.path.join(preds_folder, f"fold_{i}") for i in range(5)), self.ensemble_folder, save_merged_probabilities=1)
+            for file in Path(preds_folder).rglob('*.nii.gz'):
+                shutil.copyfile(file, os.path.join(self.preds_buffer, file.parent.name, self.reverse_data_mapping[file.name]))
+            _maybe_mkdir(preds_folder, destory_on_exist=1)
+            self.predict_lock.release()
+            
+            # postprocessing
+            ensembled = sorted([os.path.join(self.ensemble_folder, _) for _ in os.listdir(self.ensemble_folder) if _.endswith(".npz")],
+                               key=lambda x: os.path.basename(x))
+            print("postprocessing cases:" + "\n".join(ensembled))
+            for fn in ensembled:
+                f = np.load(fn)["probabilities"]
+                nnunet_id = os.path.basename(fn).replace(".npz", ".nii.gz")
+                tn = os.path.join(self.totalseg_folder, nnunet_id)
+                
+                ti = sitk.ReadImage(tn)
+                t = sitk.GetArrayFromImage(ti)
+                # roi = binary_dilation(reduce(lambda x, y: x | y, [t == 18, t == 20, t == 52, t == 63]), iterations=2) 
+                roi = self.parser.totalseg2mask(
+                    t, 
+                    [
+                        OrganTypeBase(name='colon', label=1), 
+                        OrganTypeBase(name='small_bowel', label=1),
+                        OrganTypeBase(name='aorta', label=1),
+                        OrganTypeBase(name='inferior_vena_cava', label=1)
+                    ]
+                )
+                
+                f[0, f[0] <= self.p_foreground] = 0
+                preliminary_result = f.argmax(0)
+                result_im = sitk.GetImageFromArray(preliminary_result.astype(np.uint8))
+                result_im.CopyInformation(ti)
+                sitk.WriteImage(result_im, fileName=os.path.join(self.outputs_folder, os.path.basename(tn).replace(".nii.gz", f"_prob_{self.p_foreground}_not_postprocessed.nii.gz")))
+                
+                del f
+                result = np.zeros_like(preliminary_result)
+                labeled_result, n = label(preliminary_result)
+                for i in range(1, n):
+                    if ((labeled_result == i) & roi).sum() > 100:
+                        result[labeled_result == i] = preliminary_result[labeled_result == i]
+                
+                result_im = sitk.GetImageFromArray(result.astype(np.uint8))
+                result_im.CopyInformation(ti)
+                sitk.WriteImage(result_im, fileName=os.path.join(self.outputs_folder, os.path.basename(tn)))
+                print(f"wrote postprocessed result to {os.path.join(self.outputs_folder, os.path.basename(tn))}")
+            
+            for file in Path(preds_folder).rglob('*.nii.gz'):
+                shutil.copyfile(file, os.path.join(self.ensemble_buffer, self.reverse_data_mapping[file.name]))
+            _maybe_mkdir(self.ensemble_folder, destory_on_exist=1)
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--nproc", default=1, type=int)
+    parser.add_argument("--nfile_per_iter", default=2, type=int)
+    parser.add_argument("--is_pretrained", action='store_true')
+    parser.add_argument("--p_foreground", default=0.999, type=float)
+    parser.add_argument("--save_dir", default="/mnt/data_1/dlr/data/datasets/tianjin_colon_high_quality", type=str)
+    parser.add_argument("--image_dir", default="/mnt/data_1/dlr/data/datasets/tianjin_colon_high_quality/image", type=str)
+    parser.add_argument("--totalseg_dir", default="/mnt/data_1/dlr/data/datasets/tianjin_colon_high_quality/totalseg", type=str)
+    args, unk = parser.parse_known_args()
+    POOL = []
+    for p in range(args.nproc):
+        POOL.append(mp.Process(
+            target=VesselSegInstance, 
+            kwargs=dict(
+                n_files_per_iteration=args.nfile_per_iter,
+                src_folder=args.image_dir,
+                dst_folder=args.save_dir,
+                totalseg_folder=args.totalseg_dir,
+                is_pretrained=args.is_pretrained,
+                p_foreground=args.p_foreground,
+            ))
+        )
+        POOL[-1].start()
+    
+    for p in POOL:
+        p.join()

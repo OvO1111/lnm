@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task03_Liver/standard/liver_130/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task03_Liver/standard/liver_93/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task03_Liver/standard/liver_31/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task03_Liver/standard/liver_65/type.json
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/Task03_Liver/standard/liver_128/type.json

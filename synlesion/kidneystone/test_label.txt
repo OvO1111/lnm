@@ -1,0 +1,5 @@
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2021-11-30_114516a/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/202103301003293D  Routine /label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2022-03-02_105633e/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2020062981939Abdomen 1.25mm/label.nii.gz
+/ailab/public/pjlab-smarthealth03/leiwenhui/Data/totallesion_program/Private/kidneystone/standard/2015060392804CTU NoCE  1.0  I26f  1/label.nii.gz
