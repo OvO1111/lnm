@@ -8,7 +8,7 @@ def load_pretrained_weights(network, fname, verbose=False):
 
     network can be either a plain model or DDP. We need to account for that in the parameter names
     """
-    saved_model = torch.load(fname)
+    saved_model = torch.load(fname, weights_only=False)
     pretrained_dict = saved_model['network_weights']
     is_ddp = isinstance(network, DDP)
 

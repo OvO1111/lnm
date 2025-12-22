@@ -87,7 +87,7 @@ def load_what_we_need(model_training_output_dir, use_folds, checkpoint_name, fol
         else:
             select_ckpt = [""]
         checkpoint = torch.load(join(model_training_output_dir, select_ckpt[-1], checkpoint_name),
-                                map_location=torch.device('cpu'))
+                                map_location=torch.device('cpu'), weights_only=False)
         if i == 0:
             trainer_name = checkpoint['trainer_name']
             configuration_name = checkpoint['init_args']['configuration']

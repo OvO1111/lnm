@@ -2,6 +2,7 @@ import os
 import json
 import math
 import copy
+import torch
 import random
 import shutil
 import numpy as np
@@ -11,14 +12,29 @@ from pathlib import Path
 from itertools import chain
 from medpy.metric import binary
 from collections import defaultdict
+from scipy.ndimage import binary_dilation, label as ndimage_label
 from nnunetv2.run.run_training import run_training
 from helpers.utils import LabelParser, OrganTypeBase
-from skimage.morphology import binary_dilation, binary_erosion
 from nnunetv2.paths import nnUNet_raw, nnUNet_preprocessed, nnUNet_results
 from nnunetv2.inference.predict_from_raw_data import predict_from_raw_data, get_output_folder
 from nnunetv2.utilities.dataset_name_id_conversion import maybe_convert_to_dataset_name
 from nnunetv2.experiment_planning.plan_and_preprocess_api import extract_fingerprints, plan_experiments, preprocess as nnunet_preprocess
 
+
+from skimage.morphology import skeletonize
+import numpy as np
+
+
+def cldice(v_p, v_l):
+    def cl_score(v, s):
+        return np.sum(v*s)/np.sum(s)
+    if len(v_p.shape)==2:
+        tprec = cl_score(v_p, skeletonize(v_l))
+        tsens = cl_score(v_l, skeletonize(v_p))
+    elif len(v_p.shape)==3:
+        tprec = cl_score(v_p, skeletonize(v_l))
+        tsens = cl_score(v_l, skeletonize(v_p))
+    return 2*tprec*tsens/(tprec+tsens)
 
 
 class Mapper:
@@ -43,7 +59,7 @@ class Mapper:
         return len(self.mapping)
         
     def __getitem__(self, name):
-        x = self.mapping.get(name.split('_')[0])
+        x = self.mapping.get(name.split('_')[-1])
         # if 'ft' in name:
         #     return self.mapping['ft']
         return x
@@ -58,7 +74,10 @@ def multiclass_metrics_wrapper(fn, n, include_bg_metrics=False, hd95_infty=1000)
     def _impl(x, y, **kw):
         ret = {}
         for i in range(0 if include_bg_metrics else 1, n):
-            fn_ = getattr(binary, fn)
+            if fn == 'cldice':
+                fn_ = cldice
+            else:   
+                fn_ = getattr(binary, fn)
             if (x == i).sum() == 0: ret[i] = np.nan if fn not in ('hd95', 'hd') else hd95_infty
             elif (y == i).sum() == 0: ret[i] = 0 if fn not in ('hd95', 'hd') else hd95_infty
             else: ret[i] = fn_(x == i, y == i, **kw)
@@ -142,7 +161,8 @@ def make_train_test(name='normalloss',
     randomized_real = copy.deepcopy(splits[desc_fold_mapping['real']]['train'])
     random.shuffle(randomized_real)
     for cv in range(5):
-        splits[desc_fold_mapping[f'ft{cv}']]['train'] = randomized_real[cv * 2: (cv + 1) * 2]
+        splits[desc_fold_mapping[f'ft{cv}']]['train'] = [case for case in splits[desc_fold_mapping['real']]['train'] if case not in randomized_real[cv * 2: (cv + 1) * 2]]
+        splits[desc_fold_mapping[f'ft{cv}']]['val'] = randomized_real[cv * 2: (cv + 1) * 2]
         
     with open(task_ds_path / "dataset.json", 'w') as f,\
         open(task_ds_path / "nnunet2real.json", 'w') as g:
@@ -158,7 +178,7 @@ def make_train_test(name='normalloss',
 
 def preprocess(dataset_id, name):
     print('Fingerprints extracting...')
-    extract_fingerprints([dataset_id], check_dataset_integrity=True)
+    extract_fingerprints([dataset_id], check_dataset_integrity=True, )
     print('Experiment planning...')
     plan_experiments([dataset_id], )
     nnunet_preprocess([dataset_id],  num_processes=[8], configurations=['3d_fullres'])
@@ -184,43 +204,69 @@ def train(dataset_id, resume=False, desc="", fold=0, epochs=1000, start_lr=1e-2,
     else:
         print("finetuning")
         run_training(str(dataset_id), configuration='3d_fullres', fold=fold, max_epoch=epochs, start_lr=start_lr*0.1, desc=f'{desc}_finetune',
-                     pretrained_weights=os.path.join(get_output_folder(dataset_id, desc=desc.split('_ft')[0], fold=desc_fold_mapping['ft' + desc[-1]]), "checkpoint_final.pth"))
+                     pretrained_weights=os.path.join(get_output_folder(dataset_id, desc=desc.split('_ft')[0], fold=desc_fold_mapping[desc.split('_ft')[0]]), "checkpoint_final.pth"))
     
     
-def test(dataset_id, input_image_dir=None, input_label_dir=None, desc="", n_classes=7, only_metric_cal=False, fold=0, all_metrics=['dc', 'hd95']):
-    task_name = maybe_convert_to_dataset_name(dataset_id)
-    imagesTs = input_image_dir if input_image_dir is not None else os.path.join(nnUNet_raw, task_name, "imagesTs")
-    labelsTs = input_label_dir if input_label_dir is not None else os.path.join(nnUNet_raw, task_name, "labelsTs")
-    if not os.path.exists(labelsTs): labelsTs = None
-    # predsTs = str(maybe_mkdir(os.path.join(nnUNet_raw, task_name, "predsTs")))
-    # if not only_metric_cal:
-    #     predict_from_raw_data(imagesTs, predsTs, 
-    #                           get_output_folder(dataset_id, desc=desc), 
-    #                           use_folds=(fold,), 
-    #                           checkpoint_name="checkpoint_best.pth")
+def test(dataset_id, imagesTf, labelsTf, predsTf, desc="", n_classes=7, only_metric_cal=False, fold=0, all_metrics=['dc', 'cldice'], use_postprocess=False, fg_prob=0.0001):
     if not only_metric_cal:
-        predsTs =  os.path.join(get_output_folder(dataset_id, desc=desc, fold=fold), "validation")
-        if not os.path.exists(predsTs) or not all([os.path.exists(os.path.join(predsTs, _)) for _ in os.listdir(imagesTs)]):
-            predict_from_raw_data(imagesTs, predsTs, 
-                                  get_output_folder(dataset_id, desc=desc), 
-                                  use_folds=(fold,), 
-                                  checkpoint_name="checkpoint_best.pth",verbose=True, num_processes_preprocessing=8)
-    
-    if labelsTs is not None:
-        metrics = {}
-        load = lambda x: sitk.GetArrayFromImage(sitk.ReadImage(x))
-        for image in tqdm(Path(imagesTs).glob("*.nii.gz"), total=len(list(Path(imagesTs).glob("*.nii.gz")))):
-            label = load(str(image).replace(imagesTs, labelsTs).replace("_0000.nii.gz", ".nii.gz"))
-            pred = load(str(image).replace(imagesTs, predsTs).replace("_0000.nii.gz", ".nii.gz"))
-            metrics[image.name] = {metric: multiclass_metrics_wrapper(metric, n_classes)(pred, label) for metric in all_metrics}
+        predict_from_raw_data(str(imagesTf), str(predsTf), 
+                              get_output_folder(dataset_id, desc=desc), 
+                              use_folds=(fold,), 
+                              checkpoint_name="checkpoint_final.pth",
+                              save_probabilities=True)
+    if True:
+        npzs = sorted(list(Path(predsTf).glob("*.npz")))
+        preds = sorted(list(Path(predsTf).glob("*.nii.gz")))
+        totalsegs = [Path(str(labelsTf).replace('labelsTf', 'totalsegTs')).parent / _.name.replace('.npz', '.nii.gz') for _ in npzs]
+
+        parser = LabelParser('v2')
+        for pred, npz, totalseg in tqdm(zip(preds, npzs, totalsegs), total=len(npzs), desc="boost progress"):
+            probs = np.load(npz)['probabilities']
+            boost = probs.copy()
+            boost[0, boost[0] < 1 - fg_prob] = 0
+            boost_label = boost.argmax(0).astype(np.uint8)
             
-        classwise_metrics = {metric: {i: np.mean([x for _ in metrics.keys() if not np.isnan(x:=metrics[_][metric].get(i, np.nan))]) for i in range(0, 7)} for metric in all_metrics}
-        
-        with open(Path(predsTs) / f"metrics_{desc}.json", 'w') as f:
-            json.dump({"instancewise": metrics, "classwise": classwise_metrics},
-                       f, ensure_ascii=False, indent=4)
-        
-        print('\t'.join(map(str, classwise_metrics['dc'])))
+            # if totalseg is not None:
+            #     totalseg = sitk.GetArrayFromImage(sitk.ReadImage(totalseg))
+            #     abd = parser.totalseg2mask(totalseg, [
+            #         OrganTypeBase(name='colon', label=1), 
+            #         OrganTypeBase(name='smallbowel', label=1),
+            #         OrganTypeBase(name='aorta', label=1), 
+            #         OrganTypeBase(name='inferiorvenacava', label=1),
+            #     ])
+            #     result = np.zeros_like(boost_label)
+            #     labeled_result, n = ndimage_label(boost_label)
+            #     for i in range(1, n):
+            #         if (binary_dilation(labeled_result == i, iterations=3) & abd).sum() > 100:
+            #             result[labeled_result == i] = boost_label[labeled_result == i]
+            
+            im = sitk.GetImageFromArray(boost_label)
+            im.CopyInformation(sitk.ReadImage(pred))
+            sitk.WriteImage(im, str(pred).replace('.nii.gz', '_post.nii.gz'))
+
+    for npz in npzs:
+        os.remove(npz)
+    
+    metrics = {}
+    load = lambda x: sitk.GetArrayFromImage(sitk.ReadImage(x))
+    for image in tqdm(Path(imagesTf).glob("*.nii.gz"), total=len(list(Path(imagesTf).glob("*.nii.gz")))):
+        label = load(str(image).replace(str(imagesTf), str(labelsTf)).replace("_0000.nii.gz", ".nii.gz"))
+        pred = load(str(image).replace(str(imagesTf), str(predsTf)).replace("_0000.nii.gz", ".nii.gz"))
+        metrics[image.name] = {metric: multiclass_metrics_wrapper(metric, n_classes)(pred, label) for metric in all_metrics}
+            
+    classwise_metrics = {metric: {i: np.mean([x for _ in metrics.keys() if not np.isnan(x:=metrics[_][metric].get(i, np.nan))]) for i in range(0, 7)} for metric in all_metrics}
+    for image in tqdm(Path(imagesTf).glob("*.nii.gz"), total=len(list(Path(imagesTf).glob("*.nii.gz")))):
+        label = load(str(image).replace(str(imagesTf), str(labelsTf)).replace("_0000.nii.gz", ".nii.gz"))
+        pred = load(str(image).replace(str(imagesTf), str(predsTf)).replace("_0000.nii.gz", "_post.nii.gz"))
+        metrics[image.name] |= {f"{metric}_post": multiclass_metrics_wrapper(metric, n_classes)(pred, label) for metric in all_metrics}
+            
+    classwise_metrics = {metric: {i: np.mean([x for _ in metrics.keys() if not np.isnan(x:=metrics[_][metric].get(i, np.nan))]) for i in range(0, 7)} for metric in all_metrics}|\
+                        {f"{metric}_post": {i: np.mean([x for _ in metrics.keys() if not np.isnan(x:=metrics[_][f'{metric}_post'].get(i, np.nan))]) for i in range(0, 7)} for metric in all_metrics}
+    with open(Path(predsTf) / f"metrics_{desc}.json", 'w') as f:
+        json.dump({"instancewise": metrics, "classwise": classwise_metrics},
+                    f, ensure_ascii=False, indent=4)
+    
+    print(json.dumps(classwise_metrics, indent=4))
     
 
 def pipeline(args):
@@ -257,15 +303,29 @@ def pipeline(args):
                 )
     if is_test:
         print(f'testing, metric only={args.metric_only}')
-        input_image_dir = os.path.join(nnUNet_raw, maybe_convert_to_dataset_name(dataset_id), "imagesTf") if 'ft' in desc or 'real' in desc else None
-        input_label_dir = os.path.join(nnUNet_raw, maybe_convert_to_dataset_name(dataset_id), "labelsTf") if 'ft' in desc or 'real' in desc else None
-        test(dataset_id=dataset_id, desc=desc, only_metric_cal=args.metric_only, fold=fold, input_image_dir=input_image_dir, input_label_dir=input_label_dir)
+        input_image_dir = maybe_mkdir(os.path.join(nnUNet_raw, maybe_convert_to_dataset_name(dataset_id), f"imagesTf", f"fold_{fold}"))
+        input_label_dir = maybe_mkdir(os.path.join(nnUNet_raw, maybe_convert_to_dataset_name(dataset_id), f"labelsTf", f"fold_{fold}"))
+        fold_file = os.path.join(nnUNet_preprocessed, maybe_convert_to_dataset_name(dataset_id), "splits_final.json")
+        with open(fold_file, 'r') as f:
+            splits = json.load(f)
+        for case in splits[fold]['val']:
+            src_image = os.path.join(nnUNet_raw, maybe_convert_to_dataset_name(dataset_id), "imagesTs", f"{case}_0000.nii.gz")
+            dst_image = os.path.join(input_image_dir, f"{case}_0000.nii.gz")
+            create_link(src_image, dst_image)
+            src_label = os.path.join(nnUNet_raw, maybe_convert_to_dataset_name(dataset_id), "labelsTs", f"{case}.nii.gz")
+            dst_label = os.path.join(input_label_dir, f"{case}.nii.gz")
+            create_link(src_label, dst_label)
+        preds_label_dir = maybe_mkdir(os.path.join(nnUNet_raw, maybe_convert_to_dataset_name(dataset_id), f"predsTf", f"fold_{fold}"), destroy_on_exist=not args.metric_only)
+        desc = f"{desc}_finetune" if not args.no_pretrain else f"{desc}_scratch"
+        test(dataset_id=dataset_id, desc=desc, only_metric_cal=args.metric_only, fold=fold,
+             imagesTf=input_image_dir, labelsTf=input_label_dir, predsTf=preds_label_dir,
+             use_postprocess=args.postprocess, fg_prob=args.prob_fg)
         
         
 def standalone_test(dataset_id, 
                     input_image_dir,
                     output_label_dir,
-                    input_label_dir=None, desc="", n_classes=7, only_metric_cal=False, all_metrics=['dc', 'hd95'], **kw):
+                    input_label_dir=None, desc="", n_classes=7, only_metric_cal=False, all_metrics=['dc', 'cldice'], **kw):
     fold = desc_fold_mapping[desc]
     task_name = maybe_convert_to_dataset_name(dataset_id)
     if input_label_dir is None or not os.path.exists(input_label_dir): input_label_dir = None
@@ -329,6 +389,7 @@ if __name__ == "__main__":
     parser.add_argument('--train', action="store_true")
     parser.add_argument('--test', action="store_true")
     parser.add_argument('--postprocess', action="store_true")
+    parser.add_argument('--prob_fg', type=float, default=0.0001)
     
     parser.add_argument('--desc', type=str, default="200syn")
     parser.add_argument('--metric_only', action='store_true')
@@ -337,10 +398,8 @@ if __name__ == "__main__":
     parser.add_argument('--no_pretrain', action='store_true')
     args, _ = parser.parse_known_args()
     
-    if not args.postprocess:
-        pipeline(args)
-    else:
-        standalone_boosting()
+    pipeline(args)
+
     # standalone_test(dataset_id=name_id_mapping["normalloss"],
     #                 input_image_dir="/ailab/user/dailinrui-hdd/data/datasets/yyr_public_lymph/image",
     #                 output_label_dir="/ailab/user/dailinrui-hdd/data/datasets/yyr_public_lymph/pred",
