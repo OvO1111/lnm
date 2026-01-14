@@ -323,35 +323,48 @@ def pipeline(args):
         
         
 def standalone_test(dataset_id, 
+                    fold,
                     input_image_dir,
-                    output_label_dir,
-                    input_label_dir=None, desc="", n_classes=7, only_metric_cal=False, all_metrics=['dc', 'cldice'], **kw):
-    fold = desc_fold_mapping[desc]
-    task_name = maybe_convert_to_dataset_name(dataset_id)
-    if input_label_dir is None or not os.path.exists(input_label_dir): input_label_dir = None
-    output_label_dir = str(maybe_mkdir(os.path.join(output_label_dir, desc)))
-    
-    if not only_metric_cal:
-        predict_from_raw_data(input_image_dir, output_label_dir, 
-                              get_output_folder(dataset_id, desc=desc), 
-                              use_folds=(fold,), 
-                              checkpoint_name="checkpoint_best.pth", **kw)
-    
-    if input_label_dir is not None:
-        metrics = {}
-        load = lambda x: sitk.GetArrayFromImage(sitk.ReadImage(x))
-        for image in tqdm(Path(input_image_dir).glob("*.nii.gz"), total=len(list(Path(input_image_dir).glob("*.nii.gz")))):
-            label = load(str(image).replace(input_image_dir, input_label_dir).replace("_0000.nii.gz", ".nii.gz"))
-            pred = load(str(image).replace(input_image_dir, output_label_dir).replace("_0000.nii.gz", ".nii.gz"))
-            metrics[image.name] = {metric: multiclass_metrics_wrapper(metric, n_classes)(pred, label) for metric in all_metrics}
-            
-        classwise_metrics = {metric: {i: np.mean([x for _ in metrics.keys() if not np.isnan(x:=metrics[_][metric].get(i, np.nan))]) for i in range(0, 7)} for metric in all_metrics}
+                    output_label_dir=None,
+                    input_totalseg_dir=None,
+                    desc="", fg_prob=1e-3, only_boost=True):
+    output_label_dir = output_label_dir or input_image_dir
+    input_totalseg_dir = input_totalseg_dir or input_image_dir
+    if not only_boost:
+        predict_from_raw_data(str(input_image_dir), str(output_label_dir), 
+                                get_output_folder(dataset_id, desc=desc), 
+                                use_folds=(fold,), 
+                                checkpoint_name="checkpoint_final.pth",
+                                save_probabilities=True)
         
-        with open(Path(output_label_dir) / f"metrics_{desc}.json", 'w') as f:
-            json.dump({"instancewise": metrics, "classwise": classwise_metrics},
-                       f, ensure_ascii=False, indent=4)
+    npzs = sorted(list(Path(output_label_dir).glob("*.npz")))
+    preds = sorted(list(Path(output_label_dir).glob("*.nii.gz")))
+    totalsegs = sorted(list(Path(input_totalseg_dir).glob("*.nii.gz")))
+
+    parser = LabelParser('v2')
+    for pred, npz, totalseg in tqdm(zip(preds, npzs, totalsegs), total=len(npzs), desc="boost progress"):
+        probs = np.load(npz)['probabilities']
+        boost = probs.copy()
+        boost[0, boost[0] < 1 - fg_prob] = 0
+        boost_label = boost.argmax(0).astype(np.uint8)
         
-        print('\t'.join(map(str, classwise_metrics['dc'])))
+        if totalseg is not None:
+            totalseg = sitk.GetArrayFromImage(sitk.ReadImage(totalseg))
+            abd = parser.totalseg2mask(totalseg, [
+                OrganTypeBase(name='colon', label=1), 
+                OrganTypeBase(name='smallbowel', label=1),
+                OrganTypeBase(name='aorta', label=1), 
+                OrganTypeBase(name='inferiorvenacava', label=1),
+            ])
+            result = np.zeros_like(boost_label)
+            labeled_result, n = ndimage_label(boost_label)
+            for i in range(1, n):
+                if (binary_dilation(labeled_result == i, iterations=3) & abd).sum() > 100:
+                    result[labeled_result == i] = boost_label[labeled_result == i]
+        
+        im = sitk.GetImageFromArray(boost_label)
+        im.CopyInformation(sitk.ReadImage(pred))
+        sitk.WriteImage(im, str(pred).replace('.nii.gz', '_post.nii.gz'))
         
 
 def standalone_boosting(input_label_dir, 
@@ -398,7 +411,15 @@ if __name__ == "__main__":
     parser.add_argument('--no_pretrain', action='store_true')
     args, _ = parser.parse_known_args()
     
-    pipeline(args)
+    # pipeline(args)
+
+    standalone_test(dataset_id=name_id_mapping["normalloss"],
+                    fold=desc_fold_mapping[args.desc],
+                    input_image_dir="/mnt/data_1/dlr/data/cache/LNM/image",
+                    input_totalseg_dir="/mnt/data_1/dlr/data/cache/LNM/totalseg",
+                    output_label_dir="/mnt/data_1/dlr/data/cache/LNM/pred",
+                    fg_prob=args.prob_fg,
+                    desc=f"{args.desc}_finetune" if not args.no_pretrain else f"{args.desc}_scratch")
 
     # standalone_test(dataset_id=name_id_mapping["normalloss"],
     #                 input_image_dir="/ailab/user/dailinrui-hdd/data/datasets/yyr_public_lymph/image",

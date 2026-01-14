@@ -11,10 +11,9 @@
             "program": "${file}",
             "console": "integratedTerminal",
             "args": [
-                "--test",
-                "--desc", "ft1",
-                "--no_pretrain",
-                "--metric_only"
+                // "--test",
+                // "--desc", "all_ft0",
+                // "--name", "normalloss",
             ]
         }
     ]

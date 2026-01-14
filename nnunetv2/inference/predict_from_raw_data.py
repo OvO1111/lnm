@@ -188,7 +188,7 @@ def predict_from_raw_data(list_of_lists_or_source_folder: Union[str, List[List[s
     if isinstance(list_of_lists_or_source_folder, str):
         list_of_lists_or_source_folder = create_lists_from_splitted_dataset_folder(list_of_lists_or_source_folder,
                                                                                    dataset_json['file_ending'])
-    print(f'There are {len(list_of_lists_or_source_folder)} cases in the source folder')
+    print(f'There are {sum([len(l) for l in list_of_lists_or_source_folder])} cases in the source folder')
     list_of_lists_or_source_folder = list_of_lists_or_source_folder[part_id::num_parts]
     caseids = [os.path.basename(i[0])[:-(len(dataset_json['file_ending']) + 5)] for i in list_of_lists_or_source_folder]
     print(f'I am process {part_id} out of {num_parts} (max process ID is {num_parts - 1}, we start counting with 0!)')
