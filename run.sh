@@ -32,6 +32,28 @@ CUDA_VISIBLE_DEVICES=3,4,5,6,7 /home/dlr/anaconda3/envs/ldm/bin/python seg.py \
     --is_pretrained \
     --image_dir /home/dlr/data/cache/lymph_node_data/private_52/image/ \
     --totalseg_dir /home/dlr/data/cache/lymph_node_data/private_52/segmentation \
-    --save_dir /home/dlr/data/cache/lymph_node_data/private_52/ensembled_output \
+    --save_dir /home/dlr/data/cache/lymph_node_data/private_52/ensembled_output_real_synt \
     --gpu 0 1 2 3 4 \
-    --nfile_per_iter 5
+    --nfile_per_iter 1
+
+CUDA_VISIBLE_DEVICES=3,4,5,6,7 /home/dlr/anaconda3/envs/ldm/bin/python seg.py \
+    --is_pretrained \
+    --image_dir /home/dlr/data/cache/lymph_node_data/public_86/image/ \
+    --totalseg_dir /home/dlr/data/cache/lymph_node_data/public_86/segmentation \
+    --save_dir /home/dlr/data/cache/lymph_node_data/public_86/ensembled_output_real_synt \
+    --gpu 0 1 2 3 4 \
+    --nfile_per_iter 1
+
+CUDA_VISIBLE_DEVICES=3,4,5,6,7 /home/dlr/anaconda3/envs/ldm/bin/python seg.py \
+    --image_dir /home/dlr/data/cache/lymph_node_data/private_52/image/ \
+    --totalseg_dir /home/dlr/data/cache/lymph_node_data/private_52/segmentation \
+    --save_dir /home/dlr/data/cache/lymph_node_data/private_52/ensembled_output_real \
+    --gpu 0 1 2 3 4 \
+    --nfile_per_iter 1
+
+CUDA_VISIBLE_DEVICES=3,4,5,6,7 /home/dlr/anaconda3/envs/ldm/bin/python seg.py \
+    --image_dir /home/dlr/data/cache/lymph_node_data/public_86/image/ \
+    --totalseg_dir /home/dlr/data/cache/lymph_node_data/public_86/segmentation \
+    --save_dir /home/dlr/data/cache/lymph_node_data/public_86/ensembled_output_real \
+    --gpu 0 1 2 3 4 \
+    --nfile_per_iter 1

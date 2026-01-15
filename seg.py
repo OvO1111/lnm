@@ -233,7 +233,8 @@ class VesselSegInstance:
                 print(f"wrote postprocessed result to {os.path.join(self.outputs_folder, os.path.basename(tn))}")
             
             _maybe_mkdir(self.ensemble_folder, destory_on_exist=1)
-        
+
+    @deprecated 
     def _predict(self):
         for file_start_index in range(self.start, self.end, self.n_files_per_iteration):
             self.predict_lock.acquire()
@@ -276,6 +277,7 @@ class VesselSegInstance:
             
         self.is_finished.release()
     
+    @deprecated
     def _ensemble(self):
         # ensemble
         for _ in range(self.start, self.end, self.n_files_per_iteration):
@@ -448,14 +450,15 @@ class VesselSegInstance:
                             self.reverse_data_mapping[nnunet_id].replace(".nii.gz", f"_prob_{p_foreground}_post.nii.gz")
                         ))
             
-            for file in Path(preds_folder).rglob('*.nii.gz'):
-                shutil.copyfile(file, os.path.join(self.ensemble_buffer, self.reverse_data_mapping[file.name.replace('.nii.gz', '_0000.nii.gz')]))
+            # for file in Path(preds_folder).rglob('*.nii.gz'):
+            #     shutil.copyfile(file, os.path.join(self.ensemble_buffer, self.reverse_data_mapping[file.name.replace('.nii.gz', '_0000.nii.gz')]))
 
 
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--gpu", default=[0] * 5, type=int, nargs='+')
+    parser.add_argument("--start", default=0, type=int)
     parser.add_argument("--nproc", default=1, type=int)
     parser.add_argument("--nfile_per_iter", default=2, type=int)
     parser.add_argument("--no_pretrain", action='store_true')
@@ -494,4 +497,5 @@ if __name__ == "__main__":
         totalseg_folder=args.totalseg_dir,
         is_pretrained=not args.no_pretrain,
         p_foreground=args.p_foreground,
+        start=args.start
     )
